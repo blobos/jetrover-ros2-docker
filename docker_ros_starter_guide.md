@@ -3,6 +3,29 @@
 See [NOTICE.md](NOTICE.md) for the origin and licenses of the bundled
 third-party sources.
 
+## If you just want to run it
+
+You do not need to build anything. Download the prebuilt image from the
+[latest release](https://github.com/blobos/jetrover-ros2-docker/releases/latest),
+load it, and run:
+
+```bash
+docker load -i jetrover-humble.tar.gz
+xhost +local:docker
+docker run --rm -it --name jetrover_humble_dev \
+  --net=host --privileged --gpus all \
+  -e DISPLAY=$DISPLAY -e QT_X11_NO_MITSHM=1 \
+  -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
+  jetrover-humble:latest \
+  ros2 launch robot_gazebo worlds.launch.py
+```
+
+The image already contains ROS 2 Humble, Ignition Gazebo 6, MoveIt 2, the
+navigation stack, and the compiled workspace. Requirements are Docker, an X
+server, and optionally the NVIDIA Container Toolkit. Skip to
+"Check topics and drive the base". The rest of this guide explains how the
+image is built and how to change it.
+
 The JetRover ROS 2 Humble workspace is baked into the `jetrover-humble` Docker
 image at `/root/ros2_ws`. The running container made from it is named
 `jetrover_humble_dev`. The older `jetrover_humble` container is the JetAuto
