@@ -7,3 +7,4 @@ JetRover/ros2_ws/log/
 **/*.py[cod]
 JetRover/ros2_ws/src/trac_ik/.git/
 .git/
+ros2_ws/

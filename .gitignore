@@ -13,6 +13,9 @@ JetRover/*.zip
 # Original VM overlays (1.2 GB, contains nested .git repos and build output)
 vm_package/
 
+# Separate JetAuto workspace; not used by the JetRover image
+ros2_ws/
+
 # editor / OS noise
 .DS_Store
 *.swp
