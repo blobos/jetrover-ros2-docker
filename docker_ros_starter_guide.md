@@ -1,98 +1,106 @@
-# Download files
-<https://drive.google.com/drive/folders/1SsiugYT111TLhzDmZMGeMNDNiohCqvq->
-# Run the JetAuto Gazebo simulation in Docker
+# Run the JetRover Gazebo simulation in Docker
 
-> **Important:** This workspace contains JetAuto packages, not JetRover packages.
-> `jetrover_humble` is only the container's name. The launch and model settings
-> below are for JetAutoPro and are not suitable for simulating a JetRover.
+The JetRover ROS 2 Humble workspace is mounted into the `jetrover_humble_dev`
+container at `/root/ros2_ws`. The older `jetrover_humble` container is not the
+JetRover setup. You do not need to recreate the working container.
 
-This guide uses the existing `jetrover_humble` container with the workspace
-mounted at `/root/ros2_ws`. Use `docker exec` to work in that container; don't
-run `docker run --name jetrover_humble` again while it already exists.
-
-## Install the ROS runtime dependencies
-
-Run once inside the container (as root):
-
-```bash
-apt-get update
-apt-get install -y --no-install-recommends \
-  ros-humble-joint-state-publisher \
-  ros-humble-ros2-controllers \
-  ros-humble-ign-ros2-control
-```
-
-These packages were missing from the Humble desktop image and prevented the
-launch from finding `joint_state_publisher` and starting the arm controllers.
-They remain installed in this container, but will need to be installed again
-if the container is removed and recreated.
+The workspace includes the JetRover packages and the VM-provided
+`holonomic_sim`, `costmap_converter`, `teb_local_planner`, and TRAC-IK sources.
+The original VM files under `vm_package/` were left in place.
 
 ## Build the workspace
 
-Inside `jetrover_humble`:
+If the container is stopped, start it first:
 
 ```bash
-source /opt/ros/humble/setup.bash
-cd /root/ros2_ws
-colcon build --symlink-install
-source install/setup.bash
+docker start jetrover_humble_dev
 ```
 
-## Choose the robot configuration and launch
-
-The robot description requires `MACHINE_TYPE`, `LIDAR_TYPE`, and
-`DEPTH_CAMERA_TYPE`. The example values below were used to verify this launch.
-Use values matching the physical robot before relying on the simulation for
-hardware development:
-
-- `MACHINE_TYPE=JetAutoPro` selects the Pro model. The checked-in
-  `worlds.launch.py` starts arm and gripper controllers, so this launch expects
-  the Pro joints. Using `JetAuto` with it caused controller joint-interface
-  errors.
-- `LIDAR_TYPE` can be `A1`, `A2`, or `G4`; choose the sensor fitted to the robot.
-- `DEPTH_CAMERA_TYPE=None` disables the optional depth-camera links. Set the
-  appropriate non-`None` value if the robot configuration uses a depth camera.
-
-From the host, start the simulation in the existing container:
+Then install ROS dependencies and build the mounted workspace:
 
 ```bash
-docker exec -it \
-  -e MACHINE_TYPE=JetAutoPro \
-  -e LIDAR_TYPE=A1 \
-  -e DEPTH_CAMERA_TYPE=None \
-  jetrover_humble bash -lc '
-    source /opt/ros/humble/setup.bash &&
-    source /root/ros2_ws/install/setup.bash &&
-    ros2 launch robot_gazebo worlds.launch.py
-  '
+docker exec -it jetrover_humble_dev bash -lc '
+  set -e
+  source /opt/ros/humble/setup.bash
+  cd /root/ros2_ws
+  rosdep install --from-paths src --ignore-src --rosdistro humble -r -y \
+    --skip-keys warehouse_ros_mongo
+  colcon build --symlink-install
+'
 ```
 
-The container must have access to the host display for the Gazebo GUI. The
-existing container has `DISPLAY` and `/tmp/.X11-unix` configured.
+`warehouse_ros_mongo` is an optional dependency of the MoveIt configuration
+that is not available from the configured Humble packages. It is not needed to
+launch Gazebo or the MoveIt demo.
 
-## Verify the launch
+## Launch Gazebo
 
-In another shell, check the simulation topics:
+The workspace `.typerc` sets the defaults used for the JetRover Mecanum model:
+`MACHINE_TYPE=JetRover_Mecanum`, `LIDAR_TYPE=A1`, and
+`DEPTH_CAMERA_TYPE=Dabai`. Change them only to match the robot/model variant
+you intend to simulate.
 
 ```bash
-docker exec jetrover_humble bash -lc '
+docker exec -it jetrover_humble_dev bash -lc '
   source /opt/ros/humble/setup.bash &&
+  source /root/ros2_ws/.typerc &&
+  source /root/ros2_ws/install/setup.bash &&
+  ros2 launch robot_gazebo worlds.launch.py
+'
+```
+
+The container has the host X11 socket mounted for the Gazebo GUI. Close the
+launch with Ctrl-C.
+
+## Check topics and drive the base
+
+In another terminal, list the simulation topics:
+
+```bash
+docker exec jetrover_humble_dev bash -lc '
+  source /opt/ros/humble/setup.bash &&
+  source /root/ros2_ws/.typerc &&
   source /root/ros2_ws/install/setup.bash &&
   ros2 topic list
 '
 ```
 
-The tested run exposed `/clock`, `/joint_states`, `/odom`, and `/scan`; the
-`joint_state_broadcaster`, `arm_controller`, and `gripper_controller` were
-active.
+The tested simulation publishes `/clock`, `/joint_states`, `/odom`, and
+`/scan`, and provides `/controller/cmd_vel`. To move forward briefly, publish
+a low speed and press Ctrl-C after a few seconds:
 
-## Known limitation
+```bash
+docker exec -it jetrover_humble_dev bash -lc '
+  source /opt/ros/humble/setup.bash &&
+  source /root/ros2_ws/.typerc &&
+  source /root/ros2_ws/install/setup.bash &&
+  ros2 topic pub -r 10 /controller/cmd_vel geometry_msgs/msg/Twist \
+    "{linear: {x: 0.1}}"
+'
+```
 
-Gazebo reports that `libHolonomicPlugin.so` cannot be found. Its reference is
-in [robot.gazebo.xacro](./ros2_ws/src/robot_gazebo/urdf/robot.gazebo.xacro),
-but the plugin source and library are not present in this workspace or the
-container. Gazebo can start and spawn the robot, but the custom holonomic base
-drive will not work until that plugin is supplied and made available to Gazebo.
+Stop with a zero-velocity command if needed:
 
-The launch also prints an `ign_args is deprecated` warning; this is from the
-current Ignition launch interface and did not prevent startup.
+```bash
+docker exec jetrover_humble_dev bash -lc '
+  source /opt/ros/humble/setup.bash &&
+  source /root/ros2_ws/.typerc &&
+  source /root/ros2_ws/install/setup.bash &&
+  ros2 topic pub --once /controller/cmd_vel geometry_msgs/msg/Twist \
+    "{linear: {x: 0.0}, angular: {z: 0.0}}"
+'
+```
+
+## VM package and MoveIt notes
+
+The supplied holonomic simulator and navigation/kinematics sources were built
+in the JetRover workspace against this container's Humble dependencies. The
+Gazebo control plugin comes from the matching Humble ROS packages. The
+prebuilt VM overlays should not be sourced: the VM's MoveIt binaries require
+`libgeometric_shapes.so.2.1.3`, while this container provides version 2.3.4.
+The Humble MoveIt packages and the JetRover MoveIt configuration are used
+instead; the MoveIt demo reached its planning-ready state, but a planning and
+execution goal has not been tested.
+
+Gazebo may print an `ign_args is deprecated` warning; it did not prevent the
+simulation from starting.
