@@ -1,5 +1,8 @@
 # Run the JetRover Gazebo simulation in Docker
 
+See [NOTICE.md](NOTICE.md) for the origin and licenses of the bundled
+third-party sources.
+
 The JetRover ROS 2 Humble workspace is baked into the `jetrover-humble` Docker
 image at `/root/ros2_ws`. The running container made from it is named
 `jetrover_humble_dev`. The older `jetrover_humble` container is the JetAuto
