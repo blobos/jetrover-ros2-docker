@@ -9,8 +9,13 @@ layout, and how to move the image to another machine.
 
 ## Quick start
 
-Requirements: Docker with GPU support (`nvidia-container-toolkit`) and a
-running X server (a desktop session).
+1. Download **`jetrover-humble.tar.gz`** from the
+   [latest release](https://github.com/blobos/jetrover-ros2-docker/releases/latest)
+   (about 1.3 GB).
+2. Install [Docker](https://docs.docker.com/engine/install/) and, if you have an
+   NVIDIA GPU, the
+   [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+3. Run these commands:
 
 ```bash
 docker load -i jetrover-humble.tar.gz
@@ -50,17 +55,28 @@ robot, and `hiwonder_moveit_config demo.launch.py` reaches planning-ready.
 docker build -t jetrover-humble:latest .
 ```
 
-## Attribution
+## Disclaimer and attribution
 
-The robot description, Gazebo world, MoveIt configuration, controller and
-message packages in `JetRover/ros2_ws/src` come from the Hiwonder JetRover
-software package. See [Hiwonder/JetRover](https://github.com/Hiwonder/JetRover)
-for the official sources and documentation.
+This is an **unofficial** project. It is not affiliated with, endorsed by, or
+supported by Hiwonder. Bug reports and questions about the robot belong with
+Hiwonder support, not with this repository.
+
+The robot packages in `JetRover/ros2_ws/src` are Hiwonder's JetRover software,
+included to make the simulation runnable for a class. Hiwonder's official
+repository states that the project is *open source and available for educational
+and research purposes*; that is the use intended here. See
+[Hiwonder/JetRover](https://github.com/Hiwonder/JetRover) for the official
+sources, documentation, and support.
+
+Additional licenses:
 
 - `holonomic_sim` — Apache-2.0
 - `teb_local_planner` — BSD
 - `costmap_converter` — BSD
 - `trac_ik` — BSD 3-Clause, Copyright (c) 2008-2021 TRACLabs, Inc.
 
-The Dockerfile and documentation in this repository are provided for classroom
-use.
+Full details, including per-package attribution, are in [NOTICE.md](NOTICE.md).
+The Apache-2.0 and BSD licenses require this attribution to be kept.
+
+Do not use this repository commercially. For any reuse beyond classroom or
+research work, contact Hiwonder directly at support@hiwonder.com.
