@@ -1,0 +1,9 @@
+vm_package/
+JetRover/*.zip
+JetRover/ros2_ws/build/
+JetRover/ros2_ws/install/
+JetRover/ros2_ws/log/
+**/__pycache__/
+**/*.py[cod]
+JetRover/ros2_ws/src/trac_ik/.git/
+.git/
