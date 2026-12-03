@@ -78,5 +78,9 @@ Additional licenses:
 Full details, including per-package attribution, are in [NOTICE.md](NOTICE.md).
 The Apache-2.0 and BSD licenses require this attribution to be kept.
 
+The Dockerfile and documentation written for this repository are MIT licensed.
+That license covers only those files, not the bundled sources. See
+[LICENSE](LICENSE).
+
 Do not use this repository commercially. For any reuse beyond classroom or
 research work, contact Hiwonder directly at support@hiwonder.com.
