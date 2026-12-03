@@ -10,6 +10,9 @@ __pycache__/
 # JetRover source archives (large zips; extracted sources are tracked)
 JetRover/*.zip
 
+# Original VM overlays (1.2 GB, contains nested .git repos and build output)
+vm_package/
+
 # editor / OS noise
 .DS_Store
 *.swp
