@@ -1,0 +1,25 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: jetauto_description
+    relative_path: urdf/jetauto.xacro
+  srdf:
+    relative_path: config/jetauto.srdf
+  package_settings:
+    author_name: Alam
+    author_email: hiwonder@gmail.com
+    generated_timestamp: 1752
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity
+  modified_urdf:
+    xacros:
+      - control_xacro
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity

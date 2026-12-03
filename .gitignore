@@ -1,0 +1,15 @@
+# colcon build artifacts
+build/
+install/
+log/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# JetRover source archives (large zips; extracted sources are tracked)
+JetRover/*.zip
+
+# editor / OS noise
+.DS_Store
+*.swp
