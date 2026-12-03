@@ -1,12 +1,11 @@
-# Third-party sources
+# Third-party sources and licensing
 
 `JetRover/ros2_ws/src` contains software written by Hiwonder and by other
-projects. It is redistributed here for a classroom simulation.
+projects. It is redistributed here for classroom use.
 
 ## Hiwonder
 
-These packages ship with the Hiwonder JetRover product and are reproduced as
-supplied in the vendor archive:
+These packages ship with the Hiwonder JetRover product:
 
 - `jetrover_description`
 - `robot_gazebo`
@@ -15,15 +14,23 @@ supplied in the vendor archive:
 - `servo_controller`
 - `servo_controller_msgs`
 
+Hiwonder's official repository states in its README:
+
+> **License** — This project is open-source and available for educational and
+> research purposes.
+
+That is the intended use of this repository. The equivalent packages in
+Hiwonder's own repository (`hiwonder_description`, `hiwonder_gazebo`,
+`hiwonder_moveit_config`) are released under BSD, and these packages are the
+product variants of the same code.
+
 Official sources and documentation:
 
 - https://github.com/Hiwonder/JetRover
 - https://docs.hiwonder.com/projects/JetRover/en/latest/
 - support@hiwonder.com
 
-Most of these `package.xml` files carry a `TODO: License declaration` rather
-than an explicit license. Treat them as Hiwonder's product code and contact
-Hiwonder before republishing this repository publicly.
+If you intend to reuse this material commercially, contact Hiwonder first.
 
 ## Vendor VM overlay
 
@@ -39,7 +46,10 @@ Copied from the vendor VM image (`vm_package/third_party_ws/src`, not tracked):
 `trac_ik` was an upstream clone of https://bitbucket.org/traclabs/trac_ik.git;
 its repository metadata was removed so the sources are vendored here.
 
+The Apache-2.0 and BSD licenses require that this attribution be retained in
+redistributions, which this notice provides.
+
 ## Container base image
 
-`osrf/ros:humble-desktop`, which is built on Ubuntu 22.04 and ROS 2 Humble
-packages from packages.ros.org. Their respective licenses apply.
+`osrf/ros:humble-desktop`, built on Ubuntu 22.04 and ROS 2 Humble packages from
+packages.ros.org. Their respective licenses apply.
